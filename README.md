@@ -2,19 +2,18 @@
 
 **CyberRakshak** is a cyber-safety and digital-literacy web application focused on helping people understand common online threats, learn safer digital habits, and submit scam reports.
 
-The project combines a React frontend with a Node.js/Express API and MongoDB. Its chat assistant can use a configurable OpenAI-compatible API; the provider credentials stay on the backend.
+The project combines a React frontend with a Node.js/Express API and MongoDB. Its chat assistant can use a configurable OpenAI-compatible API; provider credentials stay on the backend.
 
-## What it includes
+## Features represented in this repository
 
-- **Account access:** user registration, sign-in, and JWT-based authentication.
-- **Cyber-safety learning:** focused learning pages covering cybercrime awareness, UPI safety, password security, and social-media safety.
-- **Digital-literacy quizzes:** quiz flows and saved quiz results.
-- **Scam reporting:** submit scam reports and support report-management workflows.
-- **Cyber-safety assistant:** a chat interface backed by the configured server-side AI provider.
-- **Feedback:** collect user feedback through the application.
-- **Emergency help:** a dedicated page for guidance and next steps.
+- User registration and sign-in with JWT-based authentication
+- Cyber-safety learning pages covering cybercrime awareness, UPI safety, password security, and social-media safety
+- Digital-literacy quizzes and saved quiz results
+- Scam-report submission and management workflows
+- A cyber-safety chat interface with an optional server-side AI provider
+- User feedback and emergency-help pages
 
-> **Project status:** This is an evolving educational project. Do not treat chatbot responses or application content as official legal, banking, or incident-response advice. Users should verify urgent matters with the relevant bank, service provider, or official cybercrime-reporting channel.
+Treat assistant responses as educational guidance, not official banking, legal, or law-enforcement advice. Verify urgent incidents through the relevant official channel.
 
 ## Technology
 
@@ -24,8 +23,8 @@ The project combines a React frontend with a Node.js/Express API and MongoDB. It
 | Backend | Node.js, Express |
 | Database | MongoDB, Mongoose |
 | Authentication | JSON Web Tokens, bcrypt |
-| API protection | Helmet, express-rate-limit |
-| Assistant integration | Configurable OpenAI-compatible chat API |
+| Configuration | dotenv |
+| Optional AI | Configurable OpenAI-compatible chat API |
 
 ## Architecture
 
@@ -38,113 +37,104 @@ Node.js + Express API
         |
         +------> MongoDB (Mongoose)
         |
-        +------> Optional AI chat provider
+        +------> Optional server-side AI provider
 ```
 
-The AI key and provider configuration belong in the backend environment only. Never place them in frontend variables or commit them to Git.
-
-## Repository layout
+## Repository structure
 
 ```text
 CyberRakshak/
+├── .github/workflows/       # CI checks
 ├── backend/
-│   ├── config/          # Database configuration
-│   ├── controllers/     # API business logic
-│   ├── middleware/      # Authentication and request middleware
-│   ├── models/          # Mongoose data models
-│   ├── routes/          # Express API routes
-│   ├── tests/           # Backend tests
-│   └── server.js        # API entry point
+│   ├── config/              # Database configuration
+│   ├── controllers/         # API business logic
+│   ├── middleware/          # Authentication and request middleware
+│   ├── models/              # Mongoose data models
+│   ├── routes/              # Express API routes
+│   ├── tests/               # Backend tests
+│   ├── .env.example         # Safe environment template
+│   └── server.js            # API entry point
 ├── frontend/
 │   ├── src/
-│   │   ├── components/  # Shared UI components
-│   │   ├── pages/       # Application pages
-│   │   └── services/    # API client and feature services
-│   └── vite.config.js
-├── docs/                # Project planning and requirements
+│   │   ├── components/      # Shared UI components
+│   │   ├── pages/           # Application pages
+│   │   └── services/        # API service layer
+│   └── .env.example         # Frontend API URL template
+├── docs/                    # Project documentation
+├── research-paper/          # Research material
+├── testing/                 # Test material
+├── package.json             # Root development scripts
 └── README.md
 ```
 
-## Run locally
+## Requirements
 
-### Requirements
-
-- Node.js 20.19+ or 22.12+ (required by the current Vite 8 toolchain)
+- Node.js 20.19+ (the Vite 8 frontend toolchain requires a current Node release)
 - npm
-- A MongoDB database (MongoDB Atlas or a local MongoDB instance)
+- MongoDB Atlas or a local MongoDB instance
+- Optional server-side AI provider credentials for chat
 
-### 1. Configure and start the backend
+## Local setup
 
-Open a terminal at the repository root:
+From the repository root, install the two applications:
 
 ```bash
-cd backend
-npm install
+npm run install:all
 ```
 
-Copy `backend/.env.example` to `backend/.env` and configure:
+Copy the environment templates:
 
-| Variable | Purpose |
+PowerShell:
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+```
+
+macOS / Linux:
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+Configure `backend/.env` with your MongoDB URI and a long, random JWT secret. Add an AI provider key only when you have configured and intend to use the optional provider. Configure `frontend/.env` with the backend API base URL. Never commit either `.env` file.
+
+Start the backend and frontend in separate terminals:
+
+```bash
+npm run dev:backend
+npm run dev:frontend
+```
+
+The backend defaults to port `5000`; Vite prints the frontend development URL in the terminal.
+
+## Useful root commands
+
+| Command | Purpose |
 | --- | --- |
-| `MONGODB_URI` | MongoDB connection string |
-| `JWT_SECRET` | Long, random token-signing secret |
-| `PORT` | API port; defaults to `5000` |
-| `FRONTEND_URL` | Allowed frontend origin |
-| `AI_API_KEY` | Optional server-side AI provider key |
-| `AI_API_URL` | Optional chat-completions endpoint |
-| `AI_MODEL` | Optional provider model identifier |
+| `npm run install:all` | Install backend and frontend dependencies |
+| `npm run dev:backend` | Start the Express development server |
+| `npm run dev:frontend` | Start the Vite development server |
+| `npm run test:backend` | Run backend tests |
+| `npm run lint:frontend` | Run frontend lint checks |
+| `npm run build:frontend` | Create the frontend production build |
 
-Start the API:
-
-```bash
-npm run dev
-```
-
-### 2. Configure and start the frontend
-
-Open a second terminal at the repository root:
+Run checks before opening a pull request:
 
 ```bash
-cd frontend
-npm install
+npm run test:backend
+npm run lint:frontend
+npm run build:frontend
 ```
 
-Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` to the backend API URL (the example uses `http://localhost:5000/api`).
+## Security and data boundaries
 
-Start Vite:
+- Never commit `.env` files, database credentials, JWT secrets, or provider API keys.
+- Keep all AI provider credentials on the backend, never in `VITE_*` variables.
+- Validate authentication and role permissions on the server.
+- Do not ask users to share passwords, OTPs, PINs, CVVs, recovery codes, or API keys.
+- Treat automated scam indicators as guidance, not proof that a message or URL is malicious or safe.
+- Do not claim that a scam report is sent to police, a bank, or a government agency unless an authorized integration actually does so.
 
-```bash
-npm run dev
-```
+## Project status
 
-Open the local URL printed by Vite in the terminal.
-
-## Checks
-
-Backend tests:
-
-```bash
-cd backend
-npm test
-```
-
-Frontend lint and production build:
-
-```bash
-cd frontend
-npm run lint
-npm run build
-```
-
-## Security and contribution notes
-
-- Keep `.env` files, API keys, database credentials, and JWT secrets out of Git.
-- Keep AI provider keys on the backend; never expose them through `VITE_*` variables.
-- Use a strong, unique `JWT_SECRET` outside local development.
-- Validate authentication and role permissions on the server, not only in the UI.
-- Treat assistant output as educational guidance and verify important cyber-safety actions through official sources.
-- Before presenting this project as production-ready, review authorization, rate limits, input validation, logging, dependency health, deployment configuration, and end-to-end tests.
-
-## Project goal
-
-Make practical cyber-safety education easier to understand and use by combining structured learning, quizzes, scam reporting, and a clearly bounded assistant in one application.
+This is an evolving educational application. A passing frontend build or backend unit test does not by itself establish production readiness. Before a public deployment, verify the real MongoDB connection, environment variables, authorization rules, error handling, AI-provider behavior, HTTPS, rate limits, backups, and the end-to-end user flows.
