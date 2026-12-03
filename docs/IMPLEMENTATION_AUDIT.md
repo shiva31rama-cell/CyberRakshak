@@ -1,14 +1,12 @@
 # CyberRakshak 2.0 — Implementation Audit
 
-## Current build target
+> **Status update — 2026-12-03:** The 2.0 implementation is now merged into the default `main` branch through [PR #12](https://github.com/shiva31rama-cell/CyberRakshak/pull/12). The promotion commit is `0f72835cba4c0de5a06c27731317792b0b4d3c88`.
+>
+> The latest successful verification is [GitHub Actions run 47081291344](https://github.com/shiva31rama-cell/CyberRakshak/actions/runs/47081291344). Backend checks, frontend lint/build, Chromium browser smoke checks, and both container builds passed. The optional live MongoDB test was skipped because the private `MONGODB_TEST_URI` secret is not configured. Production cloud deployment and independent security/privacy review remain unverified.
+>
+> The material below is a historical implementation snapshot from the 2026-10-26 review. For current release status and current release gates, read [the root audit report](../AUDIT_REPORT.md).
 
-- Repository: shiva31rama-cell/CyberRakshak
-- Working branch: codex/cyberrakshak-security-hardening
-- Pull request: #9, targeting cyberrakshak-2.0-final
-- Product journey: ASK → SCAN → LEARN → RESPOND → GET HELP
-- Release rule: CODE → TEST → RESULT → EVIDENCE → DOCUMENTATION
-
-## Current implementation status
+## Historical implementation status snapshot
 
 | Feature | Current state | Evidence path |
 |---|---|---|
