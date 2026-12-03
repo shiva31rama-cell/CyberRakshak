@@ -78,6 +78,12 @@ npm run test:db
 
 Before running it, set \`MONGODB_TEST_URI\` in \`backend/.env\` to a separate database whose name includes \`test\`. The script refuses other database names and never falls back to \`MONGODB_URI\`.
 
+## CI and verification
+
+GitHub Actions checks backend syntax and unit tests, frontend lint and production build, a Chromium browser smoke suite, and backend/frontend container builds. The latest successful promotion run is [CI run 47081291344](https://github.com/shiva31rama-cell/CyberRakshak/actions/runs/47081291344). It checked responsive layouts, keyboard navigation, assistant entry points, report status/deletion, offline app-shell behavior, and network-only API requests.
+
+The optional live MongoDB CRUD integration was **skipped** in that run because the private `MONGODB_TEST_URI` Actions secret is not configured. The smoke-test script was syntax-checked, but a live MongoDB connection was not tested by that run.
+
 ## Data and safety boundaries
 
 - Never ask users to share passwords, one-time codes, PINs, CVVs, recovery codes, or API keys.
