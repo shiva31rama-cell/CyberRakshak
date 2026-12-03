@@ -69,7 +69,7 @@ CyberRakshak/
 
 ### Requirements
 
-- Node.js 20 or newer
+- Node.js 20.19+ or 22.12+ (required by the current Vite 8 toolchain)
 - npm
 - A MongoDB database (MongoDB Atlas or a local MongoDB instance)
 
