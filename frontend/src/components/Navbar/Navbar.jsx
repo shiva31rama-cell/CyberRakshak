@@ -1,12 +1,16 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getStoredUser, isAuthenticated, logout } from "../../services/authService";
+import { useLanguage } from "../../contexts/LanguageContext";
+import { requestOpenChatbot } from "../../utils/chatbotEvents";
 import "./Navbar.css";
 
 function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { language, setLanguage, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const menuButtonRef = useRef(null);
   const [isLoggedIn, setIsLoggedIn] = useState(isAuthenticated());
   const [userName, setUserName] = useState(() => getStoredUser()?.name || "");
 
@@ -16,11 +20,9 @@ function Navbar() {
       setIsLoggedIn(isAuthenticated());
       setUserName(user?.name || "");
     };
-
     syncAuth();
     window.addEventListener("storage", syncAuth);
     window.addEventListener("cyberrakshak:auth-changed", syncAuth);
-
     return () => {
       window.removeEventListener("storage", syncAuth);
       window.removeEventListener("cyberrakshak:auth-changed", syncAuth);
@@ -28,23 +30,35 @@ function Navbar() {
   }, [location]);
 
   const handleLogout = async () => {
-    try {
-      await logout();
-    } catch {
-      // The local session is cleared by authService even if the API is unavailable.
-    } finally {
-      setIsLoggedIn(false);
-      setUserName("");
-      setIsOpen(false);
-      window.dispatchEvent(new Event("cyberrakshak:auth-changed"));
-      navigate("/");
-    }
+    try { await logout(); } catch { /* local session is still cleared by authService */ }
+    setIsLoggedIn(false);
+    setUserName("");
+    setIsOpen(false);
+    window.dispatchEvent(new Event("cyberrakshak:auth-changed"));
+    navigate("/");
   };
 
   const handleNavClick = (path) => {
+    const wasMenuOpen = isOpen;
     navigate(path);
     setIsOpen(false);
+    if (wasMenuOpen) {
+      window.requestAnimationFrame(() => document.getElementById("main-content")?.focus());
+    }
   };
+  const isActive = (paths) => paths.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`));
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setIsOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isOpen]);
 
   return (
     <nav className="navbar" aria-label="Primary navigation">
@@ -54,13 +68,24 @@ function Navbar() {
           <span className="logo-text">CyberRakshak</span>
         </button>
 
+        <button ref={menuButtonRef} className="hamburger" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? "Close menu" : "Open menu"} aria-expanded={isOpen}>
+          <span></span><span></span><span></span>
+        </button>
+
         <div className={`nav-menu ${isOpen ? "active" : ""}`}>
-          <button className={`nav-link ${location.pathname === "/" ? "active" : ""}`} onClick={() => handleNavClick("/")}>Home</button>
-          <button className={`nav-link ${location.pathname === "/learn" ? "active" : ""}`} onClick={() => handleNavClick("/learn")}>Learn</button>
-          <button className={`nav-link ${location.pathname === "/digital-literacy-quiz" ? "active" : ""}`} onClick={() => handleNavClick("/digital-literacy-quiz")}>Quiz</button>
-          <button className={`nav-link ${location.pathname === "/emergency-help" ? "active" : ""}`} onClick={() => handleNavClick("/emergency-help")}>Emergency</button>
-          <button className={`nav-link ${location.pathname === "/report-scam" ? "active" : ""}`} onClick={() => handleNavClick("/report-scam")}>Report Scam</button>
-          <button className={`nav-link ${location.pathname === "/feedback" ? "active" : ""}`} onClick={() => handleNavClick("/feedback")}>Feedback</button>
+          <button className={`nav-link ${isActive(["/"]) && location.pathname === "/" ? "active" : ""}`} onClick={() => handleNavClick("/")}>{t.home}</button>
+          <button className={`nav-link ${isActive(["/scan"]) ? "active" : ""}`} onClick={() => handleNavClick("/scan")}>🔎 {t.scan}</button>
+          <button className={`nav-link ${isActive(["/learn", "/digital-literacy", "/upi-safety", "/password-security"]) ? "active" : ""}`} onClick={() => handleNavClick("/learn")}>📚 {t.learn}</button>
+          <button className={`nav-link ${isActive(["/emergency-help", "/report-scam"]) ? "active" : ""}`} onClick={() => handleNavClick("/emergency-help")}>🆘 {t.help}</button>
+          <button className="nav-link" onClick={() => { setIsOpen(false); requestOpenChatbot(); }}>💬 {t.ask}</button>
+
+          <label className="language-control" title={t.language}>
+            <span aria-hidden="true">🌐</span>
+            <span className="sr-only">{t.language}</span>
+            <select value={language} onChange={(e) => setLanguage(e.target.value)} aria-label={t.language}>
+              <option value="en">EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option>
+            </select>
+          </label>
 
           {isLoggedIn ? (
             <div className="user-menu">
@@ -75,9 +100,6 @@ function Navbar() {
           )}
         </div>
 
-        <button className="hamburger" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? "Close menu" : "Open menu"} aria-expanded={isOpen}>
-          <span></span><span></span><span></span>
-        </button>
       </div>
     </nav>
   );

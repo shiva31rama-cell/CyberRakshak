@@ -1,19 +1,33 @@
 {
   "name": "cyberrakshak",
   "version": "2.0.0",
+  "description": "CyberRakshak — focused AI-powered cyber-safety platform",
   "private": true,
-  "description": "Cyber-safety and digital-literacy web application",
-  "engines": {
-    "node": ">=20.19.0"
-  },
   "scripts": {
-    "install:all": "npm install --prefix backend && npm install --prefix frontend",
-    "dev:backend": "npm run dev --prefix backend",
-    "start:backend": "npm start --prefix backend",
-    "test:backend": "npm test --prefix backend",
-    "dev:frontend": "npm run dev --prefix frontend",
-    "lint:frontend": "npm run lint --prefix frontend",
-    "build:frontend": "npm run build --prefix frontend"
+    "dev": "npm --prefix frontend run dev",
+    "frontend": "npm --prefix frontend run dev",
+    "backend": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix backend test",
+    "test:db": "npm --prefix backend run test:db",
+    "lint": "npm --prefix frontend run lint"
   },
-  "license": "MIT"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shiva31rama-cell/CyberRakshak.git"
+  },
+  "keywords": [
+    "cybersecurity",
+    "cyber-safety",
+    "ai",
+    "react",
+    "express",
+    "mongodb"
+  ],
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/shiva31rama-cell/CyberRakshak/issues"
+  },
+  "homepage": "https://github.com/shiva31rama-cell/CyberRakshak#readme"
 }

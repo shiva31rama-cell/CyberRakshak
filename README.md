@@ -1,140 +1,93 @@
 # CyberRakshak
 
-**CyberRakshak** is a cyber-safety and digital-literacy web application focused on helping people understand common online threats, learn safer digital habits, and submit scam reports.
+CyberRakshak is a web application for practical cyber-safety learning and incident triage. It helps people understand suspicious messages and URLs, learn safer digital habits, and find next steps after a suspected scam.
 
-The project combines a React frontend with a Node.js/Express API and MongoDB. Its chat assistant can use a configurable OpenAI-compatible API; provider credentials stay on the backend.
+The service provides educational guidance. It is not a bank, police service, government authority, or source of definitive fraud determinations.
 
-## Features represented in this repository
+## What is implemented
 
-- User registration and sign-in with JWT-based authentication
-- Cyber-safety learning pages covering cybercrime awareness, UPI safety, password security, and social-media safety
-- Digital-literacy quizzes and saved quiz results
-- Scam-report submission and management workflows
-- A cyber-safety chat interface with an optional server-side AI provider
-- User feedback and emergency-help pages
+- Cyber-safety learning modules and quizzes
+- A cyber-focused assistant with a configured AI provider and a safe fallback
+- Message and URL analysis with cautious, evidence-based language
+- An incident assistant for immediate protective steps
+- Social-claim triage that distinguishes “unverified” from “false”
+- User authentication, feedback, and scam-report workflows
+- Responsive React interface for desktop and mobile browsers
 
-Treat assistant responses as educational guidance, not official banking, legal, or law-enforcement advice. Verify urgent incidents through the relevant official channel.
+URL analysis is heuristic and does not visit the destination or query a live reputation service. Social-claim triage does not establish that an official source was checked live.
 
-## Technology
+## Project structure
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React, Vite, React Router |
-| Backend | Node.js, Express |
-| Database | MongoDB, Mongoose |
-| Authentication | JSON Web Tokens, bcrypt |
-| Configuration | dotenv |
-| Optional AI | Configurable OpenAI-compatible chat API |
+- \`frontend/\` — React and Vite user interface
+- \`backend/\` — Express API, validation, safety services, AI boundary, MongoDB models, and API tests
+- \`docs/\` — API, security, implementation status, and roadmap
+- \`research-paper/\` — project research materials
+- \`testing/\` — test plans and reported issues
 
-## Architecture
-
-```text
-React + Vite frontend
-        |
-        | HTTP / JSON (JWT where required)
-        v
-Node.js + Express API
-        |
-        +------> MongoDB (Mongoose)
-        |
-        +------> Optional server-side AI provider
-```
-
-## Repository structure
-
-```text
-CyberRakshak/
-├── .github/workflows/       # CI checks
-├── backend/
-│   ├── config/              # Database configuration
-│   ├── controllers/         # API business logic
-│   ├── middleware/          # Authentication and request middleware
-│   ├── models/              # Mongoose data models
-│   ├── routes/              # Express API routes
-│   ├── tests/               # Backend tests
-│   ├── .env.example         # Safe environment template
-│   └── server.js            # API entry point
-├── frontend/
-│   ├── src/
-│   │   ├── components/      # Shared UI components
-│   │   ├── pages/           # Application pages
-│   │   └── services/        # API service layer
-│   └── .env.example         # Frontend API URL template
-├── docs/                    # Project documentation
-├── research-paper/          # Research material
-├── testing/                 # Test material
-├── package.json             # Root development scripts
-└── README.md
-```
+The backend keeps HTTP routes and controllers separate from reusable services. MongoDB schemas in \`backend/models/\` define the application data model.
 
 ## Requirements
 
-- Node.js 20.19+ (the Vite 8 frontend toolchain requires a current Node release)
+- Node.js 24 or a compatible current LTS release
 - npm
-- MongoDB Atlas or a local MongoDB instance
-- Optional server-side AI provider credentials for chat
+- MongoDB for database-backed API routes
+- Optional server-side AI provider credentials for AI chat
 
 ## Local setup
 
-From the repository root, install the two applications:
+From the repository root, install each application’s locked dependencies:
 
-```bash
-npm run install:all
-```
-
-Copy the environment templates:
-
-PowerShell:
-```powershell
+\`\`\`powershell
+npm ci --prefix backend
+npm ci --prefix frontend
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
-```
+\`\`\`
 
-macOS / Linux:
-```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
+Edit \`backend/.env\` with a MongoDB URI, a long random JWT secret, and any optional AI provider settings. Keep credentials out of the frontend and out of GitHub. The frontend’s \`VITE_API_BASE_URL\` should point to the backend API.
 
-Configure `backend/.env` with your MongoDB URI and a long, random JWT secret. Add an AI provider key only when you have configured and intend to use the optional provider. Configure `frontend/.env` with the backend API base URL. Never commit either `.env` file.
+Start the API in one terminal:
 
-Start the backend and frontend in separate terminals:
+\`\`\`powershell
+npm run backend
+\`\`\`
 
-```bash
-npm run dev:backend
-npm run dev:frontend
-```
+Start the frontend in another terminal:
 
-The backend defaults to port `5000`; Vite prints the frontend development URL in the terminal.
+\`\`\`powershell
+npm run dev
+\`\`\`
 
-## Useful root commands
+The frontend uses \`http://localhost:5000/api\` by default. The backend listens on port 5000 and accepts the frontend origin at \`http://localhost:5173\` by default.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run install:all` | Install backend and frontend dependencies |
-| `npm run dev:backend` | Start the Express development server |
-| `npm run dev:frontend` | Start the Vite development server |
-| `npm run test:backend` | Run backend tests |
-| `npm run lint:frontend` | Run frontend lint checks |
-| `npm run build:frontend` | Create the frontend production build |
+## Validation
 
-Run checks before opening a pull request:
+Run the backend unit tests, frontend lint, and production build from the repository root:
 
-```bash
-npm run test:backend
-npm run lint:frontend
-npm run build:frontend
-```
+\`\`\`powershell
+npm test
+npm run lint
+npm run build
+\`\`\`
 
-## Security and data boundaries
+The optional MongoDB CRUD smoke test creates a synthetic report, reads it, updates it, and deletes only that report:
 
-- Never commit `.env` files, database credentials, JWT secrets, or provider API keys.
-- Keep all AI provider credentials on the backend, never in `VITE_*` variables.
-- Validate authentication and role permissions on the server.
-- Do not ask users to share passwords, OTPs, PINs, CVVs, recovery codes, or API keys.
-- Treat automated scam indicators as guidance, not proof that a message or URL is malicious or safe.
-- Do not claim that a scam report is sent to police, a bank, or a government agency unless an authorized integration actually does so.
+\`\`\`powershell
+npm run test:db
+\`\`\`
 
-## Project status
+Before running it, set \`MONGODB_TEST_URI\` in \`backend/.env\` to a separate database whose name includes \`test\`. The script refuses other database names and never falls back to \`MONGODB_URI\`.
 
-This is an evolving educational application. A passing frontend build or backend unit test does not by itself establish production readiness. Before a public deployment, verify the real MongoDB connection, environment variables, authorization rules, error handling, AI-provider behavior, HTTPS, rate limits, backups, and the end-to-end user flows.
+## Data and safety boundaries
+
+- Never ask users to share passwords, one-time codes, PINs, CVVs, recovery codes, or API keys.
+- Treat scanner results as guidance, not proof that a message or URL is malicious or safe.
+- Clearly distinguish CyberRakshak guidance from official reporting and banking channels.
+- Chat, scanner, and incident histories are not persisted. If the chat detects a labeled secret, it uses the application fallback and does not forward that conversation to the configured AI provider; detection is pattern-based and cannot guarantee catching every secret.
+- Scam reports are stored in MongoDB. The form explains the stored fields; public case lookup returns only the case reference, status, and submission date. Submitting a report does not notify police, a bank, or a government agency.
+- Configure AI and MongoDB credentials only on the backend.
+- See [Security](docs/SECURITY.md), [API](docs/API.md), [AI workflow](docs/AI_WORKFLOW.md), and [database notes](docs/DATABASE.md).
+
+## Current limitations
+
+Production deployment and live MongoDB persistence have not been verified by this repository change. AI chat depends on a correctly configured provider; deterministic analysis and the safe fallback remain available when it is not configured. Features listed in the roadmap are not represented as complete.
